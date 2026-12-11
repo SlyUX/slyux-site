@@ -317,11 +317,11 @@ const RULES = [
   ['Every image opens larger.', 'Cards, galleries, and story images all open the viewer. Each card is its own gallery: the viewer steps through that card’s images and stops.'],
   ['Featured pieces lead.', 'A piece marked Featured leads its page in a Featured band, image beside summary. Brand systems and UX projects sit side by side as equals instead.'],
   ['Phones see phones first.', 'Case studies show their mobile galleries before desktop ones on narrow screens, and desktop captures swipe in one row.'],
-  ['AI is disclosed where it helped.', 'A piece or case study where AI played a part turns on its AI note, which ends the credit line (or the role line on case studies). Every note opens the same statement, edited once in Site settings.'],
+  ['AI is disclosed where it helped.', 'A piece, page, or case study where AI played a part turns on its AI note, which ends the credit line (or the role line on case studies). Every note opens the same statement, edited once in Site settings.'],
   ['Everything moves as a blind.', 'Pages draw over the page you’re on, everything below the header as one full-height panel. Overlays (the viewer, the document reader, the AI statement) slide down from the top and back up; menus roll down from their button. Transform or clip only, so motion stays smooth, and reduced motion skips the travel.'],
   ['Contact goes through the form.', 'No email address appears anywhere on the site, or in its structured data or llms.txt; the form sends to an inbox set on the server. Until the form is configured, the contact page falls back to email links so contact never breaks.'],
   ['Navigation recedes.', 'The breadcrumb is a plain trail; switching sections happens in the header. Choose the lighter option before adding boxes around navigation.'],
-  ['Links show where you’ve been.', 'Hover turns a link orange. Once visited, card titles and links in stories turn the lighter blue; navigation and buttons don’t change. The orange focus ring is for keyboard users: when a viewer or menu opened with a click closes, focus returns without it.'],
+  ['Links show where you’ve been.', 'Hover turns a link orange. Once visited, card titles and links in stories turn the lighter blue; navigation and buttons don’t change. A link in a story to a page here stays in the tab, with the page transition; other sites open in a new one. The orange focus ring is for keyboard users: when a viewer or menu opened with a click closes, focus returns without it.'],
   [
     'Content lives in Sanity.',
     'Display copy is edited in the Studio, with defaults in src/lib/site-settings.ts. Exceptions are text only assistive technology hears, and this page.',
@@ -586,9 +586,9 @@ export default async function StyleguidePage() {
             file="src/components/ai-statement.tsx"
             stage="background"
             notes={[
-              'Turned on per piece (“AI note”). It ends the credit line on portfolio pages and the role line on case studies, so the explanation sits beside the credit, in the header.',
+              'Turned on per piece (“AI note”). It ends the credit line on portfolio pieces and pages, and the role line on case studies, so the explanation sits beside the credit, in the header.',
               'Opens one statement, “How I work with AI,” written once in Site settings. With no statement there, notes don’t show.',
-              'Styled like a link in the text; Escape or the close button returns focus to it, without a ring after a click.',
+              'Styled like a link in the text; Escape or the close button returns focus to it, without a ring after a click. Following a link in the statement to another page here closes it first.',
             ]}
           >
             <p className="text-muted-foreground text-sm">

@@ -7,7 +7,7 @@ import { TransitionLink } from '@/components/transition-link'
 import { LightboxButton, type LightboxItem } from '@/components/lightbox'
 import { Rail } from '@/components/rail'
 import { ZoomableImage } from '@/components/zoomable-image'
-import { cn, externalHref } from '@/lib/utils'
+import { cn, externalHref, internalHref } from '@/lib/utils'
 import { urlFor } from '@/sanity/image'
 import { sectionOfKind } from '@/sanity/portfolio'
 import type { CaseStudyCard as CaseStudyCardData, CmsMetric, CreativeWorkCard, SanityImage } from '@/lib/types'
@@ -439,6 +439,8 @@ export function CreativeTile({
   )
 }
 
+const textLink = 'text-primary visited:text-visited hover:text-primary underline underline-offset-4 hover:no-underline'
+
 const richTextComponents: PortableTextComponents = {
   block: {
     normal: ({ children }) => <p>{children}</p>,
@@ -453,15 +455,20 @@ const richTextComponents: PortableTextComponents = {
     number: ({ children }) => <ol className="list-decimal space-y-2 pl-5">{children}</ol>,
   },
   marks: {
+    // A path on this site stays in the tab, with the page transition; other sites open in a new one.
     link: ({ value, children }: { value?: { href?: string }; children: React.ReactNode }) => {
+      const path = internalHref(value?.href)
+      if (path) return <TransitionLink href={path} className={textLink}>{children}</TransitionLink>
       const href = externalHref(value?.href)
       if (!href) return <>{children}</>
       return (
-        <a href={href} className="text-primary visited:text-visited hover:text-primary underline underline-offset-4 hover:no-underline" {...(href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+        <a href={href} className={textLink} {...(href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
           {children}
         </a>
       )
     },
+    // File names and commands in a standard or a how-to. The mono face runs large beside the text.
+    code: ({ children }) => <code className="font-mono text-[0.85em]">{children}</code>,
   },
   types: {
     imageWithAlt: ({ value }: { value: SanityImage }) => {

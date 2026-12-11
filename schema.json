@@ -891,6 +891,20 @@
         },
         "optional": true
       },
+      "credit": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        },
+        "optional": true
+      },
+      "aiNote": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "boolean"
+        },
+        "optional": true
+      },
       "image": {
         "type": "objectAttribute",
         "value": {

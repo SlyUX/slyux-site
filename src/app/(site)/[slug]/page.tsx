@@ -3,6 +3,7 @@ import { stegaClean } from 'next-sanity'
 import Image from 'next/image'
 import { notFound } from 'next/navigation'
 
+import { AiNote } from '@/components/ai-statement'
 import { ButtonLink, PageHeader, Section } from '@/components/ui'
 import { RichText } from '@/components/content'
 import { Rail } from '@/components/rail'
@@ -33,6 +34,12 @@ export default async function CmsPage({ params }: PageProps<'/[slug]'>) {
       <div className="grid gap-12 lg:grid-cols-[1fr_20rem] lg:items-start">
         <div>
           <PageHeader title={page.title} intro={page.intro} />
+          {(page.credit || page.aiNote) && (
+            <p className="text-muted-foreground mt-4 text-sm">
+              {page.credit}
+              {page.aiNote && <AiNote />}
+            </p>
+          )}
           <div className="mt-10">
             <RichText value={page.body} />
           </div>
