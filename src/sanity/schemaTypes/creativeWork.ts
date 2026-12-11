@@ -2,6 +2,7 @@ import { defineType, defineField, defineArrayMember } from 'sanity'
 
 import { slugField } from './slugField'
 import { PORTFOLIO_KINDS, sectionOfKind } from '../portfolio'
+import { draftingNotesCheck } from '../draftingNotes'
 
 
 /**
@@ -18,6 +19,8 @@ export default defineType({
   name: 'creativeWork',
   title: 'Portfolio piece',
   type: 'document',
+  // A note left in any field warns before publishing (see draftingNotes.ts).
+  validation: (rule) => rule.custom(draftingNotesCheck).warning(),
   // What the card shows, what the piece's own page holds, and where a card links.
   groups: [
     { name: 'card', title: 'Card', default: true },

@@ -1,15 +1,7 @@
 import { defineType, defineField, defineArrayMember } from 'sanity'
 
+import { draftingNotesCheck } from '../draftingNotes'
 import { slugField } from './slugField'
-
-/**
- * Drafting notes ("TODO:" and "TODO (review):", as the ux-case-study skill
- * writes them) are fine in a draft but public the moment it's published.
- * Warn rather than block, so a partly finished page can still go live on
- * purpose.
- */
-const todoCheck = (value: unknown) =>
-  JSON.stringify(value ?? '').includes('TODO') ? 'Still has TODO notes. They will be public when you publish.' : true
 
 /**
  * A UX / product case study — the core of the portfolio. Which ones appear on
@@ -41,7 +33,7 @@ export default defineType({
       rows: 3,
       group: 'overview',
       description: 'One or two sentences for cards and the top of the page: the problem and what changed.',
-      validation: (rule) => [rule.required().max(280), rule.custom(todoCheck).warning()],
+      validation: (rule) => [rule.required().max(280), rule.custom(draftingNotesCheck).warning()],
     }),
     defineField({
       name: 'organization',
@@ -49,7 +41,7 @@ export default defineType({
       type: 'string',
       group: 'overview',
       description: 'Who the work was for, e.g. "United Methodist Communications".',
-      validation: (rule) => rule.custom(todoCheck).warning(),
+      validation: (rule) => rule.custom(draftingNotesCheck).warning(),
     }),
     defineField({
       name: 'role',
@@ -57,7 +49,7 @@ export default defineType({
       type: 'string',
       group: 'overview',
       description: 'e.g. "UX/CX Director — strategy, IA, coded prototypes".',
-      validation: (rule) => rule.custom(todoCheck).warning(),
+      validation: (rule) => rule.custom(draftingNotesCheck).warning(),
     }),
     defineField({
       name: 'years',
@@ -65,7 +57,7 @@ export default defineType({
       type: 'string',
       group: 'overview',
       description: 'As it should read, e.g. "2018" or "2024–2026".',
-      validation: (rule) => rule.custom(todoCheck).warning(),
+      validation: (rule) => rule.custom(draftingNotesCheck).warning(),
     }),
     defineField({
       name: 'aiNote',
@@ -106,7 +98,7 @@ export default defineType({
       of: [{ type: 'metric' }],
       group: 'overview',
       description: 'Up to four headline numbers. Leave empty rather than inventing one.',
-      validation: (rule) => [rule.max(4), rule.custom(todoCheck).warning()],
+      validation: (rule) => [rule.max(4), rule.custom(draftingNotesCheck).warning()],
     }),
     defineField({
       name: 'body',
@@ -114,7 +106,7 @@ export default defineType({
       type: 'richText',
       group: 'story',
       description: 'Suggested headings: The problem · My role · Process · What changed.',
-      validation: (rule) => rule.custom(todoCheck).warning(),
+      validation: (rule) => rule.custom(draftingNotesCheck).warning(),
     }),
     defineField({
       name: 'personasIntro',
@@ -123,7 +115,7 @@ export default defineType({
       rows: 2,
       group: 'story',
       description: 'Optional line under the Personas heading.',
-      validation: (rule) => rule.custom(todoCheck).warning(),
+      validation: (rule) => rule.custom(draftingNotesCheck).warning(),
     }),
     defineField({
       name: 'personas',
@@ -131,7 +123,7 @@ export default defineType({
       type: 'array',
       group: 'story',
       description: 'Shown after the story, before the new-design galleries.',
-      validation: (rule) => rule.custom(todoCheck).warning(),
+      validation: (rule) => rule.custom(draftingNotesCheck).warning(),
       of: [defineArrayMember({ type: 'persona' })],
     }),
     defineField({
@@ -140,7 +132,7 @@ export default defineType({
       type: 'array',
       group: 'story',
       description: 'Titled image groups — e.g. "The sites today" before the story, "The app" after it. Order within each placement follows this list.',
-      validation: (rule) => rule.custom(todoCheck).warning(),
+      validation: (rule) => rule.custom(draftingNotesCheck).warning(),
       of: [
         defineArrayMember({
           type: 'object',
@@ -248,7 +240,7 @@ export default defineType({
       rows: 2,
       group: 'seo',
       description: 'Falls back to the summary when empty.',
-      validation: (rule) => [rule.max(160).warning('Search engines cut off around 160 characters.'), rule.custom(todoCheck).warning()],
+      validation: (rule) => [rule.max(160).warning('Search engines cut off around 160 characters.'), rule.custom(draftingNotesCheck).warning()],
     }),
   ],
   orderings: [{ title: 'Work page order', name: 'order', by: [{ field: 'order', direction: 'asc' }] }],

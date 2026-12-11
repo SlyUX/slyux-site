@@ -1,6 +1,7 @@
 import { defineType, defineField } from 'sanity'
 
 import { slugField } from './slugField'
+import { draftingNotesCheck } from '../draftingNotes'
 
 /**
  * A free-form page: About, Work with me, and anything added later. Served at
@@ -13,6 +14,8 @@ export default defineType({
   name: 'page',
   title: 'Page',
   type: 'document',
+  // A note left in any field warns before publishing (see draftingNotes.ts).
+  validation: (rule) => rule.custom(draftingNotesCheck).warning(),
   fields: [
     defineField({
       name: 'title',
