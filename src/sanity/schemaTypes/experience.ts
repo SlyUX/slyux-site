@@ -1,4 +1,5 @@
 import { defineType, defineField } from 'sanity'
+import { draftingNotesCheck } from '../draftingNotes'
 
 /**
  * One role on the résumé. Several roles at the same organization are separate
@@ -8,6 +9,8 @@ export default defineType({
   name: 'experience',
   title: 'Résumé role',
   type: 'document',
+  // A note left in any field warns before publishing (see draftingNotes.ts).
+  validation: (rule) => rule.custom(draftingNotesCheck).warning(),
   fields: [
     defineField({
       name: 'role',

@@ -1,6 +1,7 @@
 import { defineType, defineField, defineArrayMember } from 'sanity'
 
 import { kindsInSection } from '../portfolio'
+import { draftingNotesCheck } from '../draftingNotes'
 
 /**
  * Every reader-facing string that isn't part of a case study, creative piece
@@ -11,6 +12,8 @@ export default defineType({
   name: 'siteSettings',
   title: 'Site settings',
   type: 'document',
+  // A note left in any field warns before publishing (see draftingNotes.ts).
+  validation: (rule) => rule.custom(draftingNotesCheck).warning(),
   groups: [
     { name: 'general', title: 'General', default: true },
     { name: 'home', title: 'Home page' },

@@ -5,12 +5,15 @@ import { FolderIcon } from '@sanity/icons/Folder'
 import { Badge } from '@sanity/ui'
 import { useCurrentUser, useDocumentStore, useWorkspace, validateDocument, type CurrentUser, type DocumentStore, type SanityDocument, type Workspace } from 'sanity'
 
+import { hasDraftingNotes } from '../draftingNotes'
+
 /**
  * Sidebar icons that say what needs attention below them, all the way up the
- * tree: Portfolio › Design › Campaigns each count the pieces inside. A count of
- * documents with validation errors (red) when there are any, otherwise of
- * unpublished drafts (amber); hovering gives both. With nothing to report,
- * the Studio's usual folder.
+ * tree: Portfolio › Design › Campaigns each count the pieces inside. Red counts
+ * what's wrong now: documents with validation errors, and published documents
+ * whose text still has drafting notes (see draftingNotes.ts), which are on the
+ * site as you read this. Otherwise amber counts unpublished drafts. Hovering
+ * gives each count. With nothing to report, the Studio's usual folder.
  *
  * Validation isn't stored anywhere; the Studio computes it in the browser for
  * the open document. So this validates every document of the type in the
@@ -95,7 +98,22 @@ function useStatus(type: string, kinds?: readonly string[]) {
     }
   }, [current, workspace, currentUser])
 
-  return { errors, drafts: current?.filter((entry) => entry.draft).length ?? 0 }
+  // Published versions only: a note in a draft is work in progress, a note in
+  // a published document is public. One whose draft already fixes it still
+  // counts until that draft is published.
+  const notes = useMemo(
+    () =>
+      docs?.filter(
+        (doc) =>
+          !doc._id.startsWith('drafts.') &&
+          !doc._id.startsWith('versions.') &&
+          (!kinds || kinds.includes(doc.kind as string)) &&
+          hasDraftingNotes(doc),
+      ).length ?? 0,
+    [docs, kinds],
+  )
+
+  return { errors, notes, drafts: current?.filter((entry) => entry.draft).length ?? 0 }
 }
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
@@ -103,14 +121,19 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 /** The icon for a sidebar item showing documents of `type` (and, for portfolio sections, these kinds). */
 export function statusIcon(type: string, kinds?: readonly string[]) {
   return function StatusIcon() {
-    const { errors, drafts } = useStatus(type, kinds)
-    if (!errors && !drafts) return <FolderIcon />
-    const label = [errors && plural(errors, 'document with errors', 'documents with errors'), drafts && plural(drafts, 'unpublished draft', 'unpublished drafts')]
+    const { errors, notes, drafts } = useStatus(type, kinds)
+    if (!errors && !notes && !drafts) return <FolderIcon />
+    const label = [
+      errors && plural(errors, 'document with errors', 'documents with errors'),
+      notes && plural(notes, 'published document with drafting notes', 'published documents with drafting notes'),
+      drafts && plural(drafts, 'unpublished draft', 'unpublished drafts'),
+    ]
       .filter(Boolean)
       .join(', ')
+    const urgent = errors + notes
     return (
-      <Badge tone={errors ? 'critical' : 'caution'} fontSize={1} title={label} aria-label={label} role="img">
-        {errors || drafts}
+      <Badge tone={urgent ? 'critical' : 'caution'} fontSize={1} title={label} aria-label={label} role="img">
+        {urgent || drafts}
       </Badge>
     )
   }

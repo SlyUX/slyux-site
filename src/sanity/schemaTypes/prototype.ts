@@ -1,5 +1,6 @@
 import { defineArrayMember, defineField, defineType } from 'sanity'
 import { MobileDeviceIcon } from '@sanity/icons/MobileDevice'
+import { draftingNotesCheck } from '../draftingNotes'
 
 /** Screen names in this prototype, for checking where a tap area leads. */
 const screenNames = (document: unknown) => ((document as { screens?: { name?: string }[] } | undefined)?.screens ?? []).flatMap((s) => (s.name ? [s.name] : []))
@@ -17,6 +18,8 @@ export default defineType({
   name: 'prototype',
   title: 'Prototype',
   type: 'document',
+  // A note left in any field warns before publishing (see draftingNotes.ts).
+  validation: (rule) => rule.custom(draftingNotesCheck).warning(),
   icon: MobileDeviceIcon,
   fields: [
     defineField({
