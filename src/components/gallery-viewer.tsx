@@ -1,15 +1,15 @@
 'use client'
 
 import Image from 'next/image'
-import { useRef } from 'react'
-import { Maximize2, Smartphone } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Images, Maximize2, Smartphone } from 'lucide-react'
 
 import { cn } from '@/lib/utils'
 import { preloadImage } from '@/components/blind-dialog'
 import { PrototypeDialog, type PrototypeLabels } from '@/components/prototype-viewer'
 import { returnFocus } from '@/components/return-focus'
 import { buttonVariants } from '@/components/ui'
-import { useViewer, ViewerDialog, ViewerStage, type GalleryLabels } from '@/components/viewer'
+import { useViewer, ViewerDialog, ViewerStage, type GalleryLabels, type Viewer } from '@/components/viewer'
 import type { PrototypeView } from '@/lib/prototype'
 
 export type { GalleryLabels }
@@ -45,6 +45,7 @@ export function GalleryViewer({
   items,
   layout,
   rail = false,
+  inSection = false,
   labels,
   prototype,
   prototypeLabels,
@@ -53,6 +54,8 @@ export function GalleryViewer({
   layout: 'phone' | 'wide'
   /** Compact thumbnails for the side rail. */
   rail?: boolean
+  /** In a story section's column, which is narrower than a full row. */
+  inSection?: boolean
   labels: GalleryLabels
   prototype?: PrototypeView
   prototypeLabels?: PrototypeLabels
@@ -65,9 +68,8 @@ export function GalleryViewer({
   const playable = prototype && prototypeLabels ? { prototype, labels: prototypeLabels } : undefined
   /** The prototype screen a thumbnail opens, if it opens the prototype. */
   const screenSrc = (it: GalleryItem) => (playable && it.screen !== undefined ? playable.prototype.screens[it.screen]?.image.src : undefined)
-  const { index, openAt } = viewer
+  const { openAt } = viewer
   const phone = layout === 'phone'
-  const item = items[index]
   // On phones, a desktop gallery of two or more becomes one swipe row, the next
   // capture peeking in, instead of a tall stack. Wider screens keep the grid.
   const swipe = !rail && !phone && items.length > 1
@@ -95,7 +97,9 @@ export function GalleryViewer({
               ? 'grid grid-cols-2 gap-3'
               : 'space-y-4'
             : phone
-              ? 'grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-5'
+              ? inSection
+                ? 'grid grid-cols-2 gap-5 sm:grid-cols-3'
+                : 'grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-5'
               : swipe
                 ? // Phones: a snap-scrolling row bleeding to the screen edges. md+: the two-column grid.
                   '-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:scroll-px-6 sm:px-6 md:mx-0 md:grid md:grid-cols-2 md:items-start md:gap-x-6 md:gap-y-8 md:overflow-visible md:px-0 md:pb-0'
@@ -134,8 +138,12 @@ export function GalleryViewer({
                       ? '(max-width: 1024px) 50vw, 140px'
                       : '(max-width: 1024px) 100vw, 300px'
                     : phone
-                      ? '(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw'
-                      : '(max-width: 768px) 100vw, 50vw'
+                      ? inSection
+                        ? '(max-width: 640px) 50vw, 33vw'
+                        : '(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw'
+                      : inSection
+                        ? '(max-width: 768px) 85vw, 33vw'
+                        : '(max-width: 768px) 100vw, 50vw'
                 }
                 className={cn(
                   'bg-paper border-border group-hover:border-primary h-auto w-full border transition-colors',
@@ -187,52 +195,158 @@ export function GalleryViewer({
         />
       )}
 
-      <ViewerDialog
-        viewer={viewer}
-        label={item?.alt ?? ''}
-        counter={
-          <>
-            {index + 1} / {items.length}
-            {item?.caption && <span aria-hidden> · {item.caption}</span>}
-          </>
-        }
-        srText={`${item?.caption ? `${item.caption} — ` : ''}${item?.alt ?? ''}`}
-        labels={labels}
-        onClosed={(i) => returnFocus(thumbRefs.current[i])}
-      >
-        <ViewerStage
-          index={index}
-          render={(i, leaving) => {
-            const it = items[i]
-            return (
-              <div
-                // The gutter around the image is backdrop: a click there closes (see ViewerDialog).
-                data-viewer-backdrop
-                // Never wider than the image's real resolution allows, nor the content width.
-                style={{ width: it.view.displayWidth }}
-                className="mx-auto mb-10 box-content max-w-[calc(100%-2rem)] px-4 sm:max-w-[calc(100%-3rem)] sm:px-6 lg:max-w-6xl"
-              >
-                <div className="bg-paper rounded-ui overflow-hidden shadow-2xl">
-                  {it.view.slices.map((slice, si) => (
-                    // Plain <img>: slices are pre-sized by Sanity and must stack with no gaps.
-                    // A tall page is one image split for delivery, so only the first carries alt text.
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      key={slice.src}
-                      src={slice.src}
-                      alt={si === 0 && !leaving ? it.alt : ''}
-                      width={slice.width}
-                      height={slice.height}
-                      decoding="async"
-                      className="block h-auto w-full"
-                    />
-                  ))}
-                </div>
+      <GalleryDialog items={items} viewer={viewer} labels={labels} onClosed={(i) => returnFocus(thumbRefs.current[i])} />
+    </>
+  )
+}
+
+/** The viewer for a set of gallery items: one at a time, full size, with ← / → and swipe. */
+function GalleryDialog({
+  items,
+  viewer,
+  labels,
+  onClosed,
+}: {
+  items: GalleryItem[]
+  viewer: Viewer
+  labels: GalleryLabels
+  onClosed: (index: number) => void
+}) {
+  const { index } = viewer
+  const item = items[index]
+  return (
+    <ViewerDialog
+      viewer={viewer}
+      label={item?.alt ?? ''}
+      counter={
+        <>
+          {index + 1} / {items.length}
+          {item?.caption && <span aria-hidden> · {item.caption}</span>}
+        </>
+      }
+      srText={`${item?.caption ? `${item.caption} — ` : ''}${item?.alt ?? ''}`}
+      labels={labels}
+      onClosed={onClosed}
+    >
+      <ViewerStage
+        index={index}
+        render={(i, leaving) => {
+          const it = items[i]
+          return (
+            <div
+              // The gutter around the image is backdrop: a click there closes (see ViewerDialog).
+              data-viewer-backdrop
+              // Never wider than the image's real resolution allows, nor the content width.
+              style={{ width: it.view.displayWidth }}
+              className="mx-auto mb-10 box-content max-w-[calc(100%-2rem)] px-4 sm:max-w-[calc(100%-3rem)] sm:px-6 lg:max-w-6xl"
+            >
+              <div className="bg-paper rounded-ui overflow-hidden shadow-2xl">
+                {it.view.slices.map((slice, si) => (
+                  // Plain <img>: slices are pre-sized by Sanity and must stack with no gaps.
+                  // A tall page is one image split for delivery, so only the first carries alt text.
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    key={slice.src}
+                    src={slice.src}
+                    alt={si === 0 && !leaving ? it.alt : ''}
+                    width={slice.width}
+                    height={slice.height}
+                    decoding="async"
+                    className="block h-auto w-full"
+                  />
+                ))}
               </div>
-            )
-          }}
-        />
-      </ViewerDialog>
+            </div>
+          )
+        }}
+      />
+    </ViewerDialog>
+  )
+}
+
+/**
+ * On phones, a case study's galleries sit far down a long story, so a button
+ * floats at the bottom of the screen and opens every gallery image in one
+ * viewer. It shows once the reader is past the opening image (`after`) and
+ * steps aside whenever a gallery or the footer is on screen, where it would
+ * only cover what it points to.
+ */
+export function ScreensButton({
+  items,
+  label,
+  labels,
+  after,
+}: {
+  items: GalleryItem[]
+  /** Its text, with {count} filled in. */
+  label: string
+  labels: GalleryLabels
+  /** The id of the element the reader scrolls past before it shows. */
+  after: string
+}) {
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  const viewer = useViewer(items.length)
+  const [past, setPast] = useState(false)
+  const [covering, setCovering] = useState(0)
+
+  useEffect(() => {
+    // Past the start once it has scrolled above the top of the screen. Read from
+    // the scroll position, not an IntersectionObserver: a jump (a link, a restored
+    // scroll) can carry the start from below the screen to above it without ever
+    // crossing it, and an observer only reports crossings.
+    const start = document.getElementById(after)
+    let frame = 0
+    const update = () => {
+      frame = 0
+      setPast(!!start && start.getBoundingClientRect().top < 0)
+    }
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+    update()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    // Galleries and the footer are tall, so landing on one is always a crossing an observer sees.
+    const seen = new Set<Element>()
+    const coverObserver = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        // A folded gallery (the "How it started" rail on phones) has no area; it isn't covering anything.
+        if (entry.isIntersecting && entry.intersectionRect.height > 0) seen.add(entry.target)
+        else seen.delete(entry.target)
+      }
+      setCovering(seen.size)
+    })
+    document.querySelectorAll('[data-gallery], footer').forEach((el) => coverObserver.observe(el))
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      cancelAnimationFrame(frame)
+      coverObserver.disconnect()
+    }
+  }, [after])
+
+  if (!items.length) return null
+  const shown = past && covering === 0
+
+  return (
+    <>
+      <button
+        ref={buttonRef}
+        type="button"
+        onClick={() => viewer.openAt(0)}
+        onPointerEnter={() => preloadImage(items[0]?.view.slices[0]?.src)}
+        // Out of sight, it's out of the tab order and the accessibility tree too.
+        inert={!shown}
+        aria-hidden={!shown}
+        className={cn(
+          buttonVariants(),
+          'fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 shadow-lg md:hidden',
+          'transition-[opacity,translate] duration-200 motion-reduce:transition-none',
+          shown ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-4 opacity-0',
+        )}
+      >
+        <Images aria-hidden className="size-4" />
+        {label.replace('{count}', String(items.length))}
+      </button>
+      <GalleryDialog items={items} viewer={viewer} labels={labels} onClosed={() => returnFocus(buttonRef.current)} />
     </>
   )
 }

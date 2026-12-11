@@ -520,9 +520,14 @@ type StorySection = { key: string; heading?: string; content: React.ReactNode }
 
 /**
  * A story split at its H2s, then any `extra` sections. Text before the first
- * heading leads as a section without one.
+ * heading leads as a section without one. `after` adds content under a
+ * section's text, keyed by its heading's `_key` (a case study's galleries).
  */
-function splitStory(value: TypedObject[] | null | undefined, extra: ExtraSection[] = []): StorySection[] {
+function splitStory(
+  value: TypedObject[] | null | undefined,
+  extra: ExtraSection[] = [],
+  after: Record<string, React.ReactNode> = {},
+): StorySection[] {
   const written: { key: string; heading?: string; blocks: TypedObject[] }[] = []
   for (const [i, block] of (value ?? []).entries()) {
     if (block._type === 'block' && (block as { style?: string }).style === 'h2') {
@@ -532,7 +537,21 @@ function splitStory(value: TypedObject[] | null | undefined, extra: ExtraSection
       written[written.length - 1].blocks.push(block)
     }
   }
-  return [...written.map(({ key, heading, blocks }) => ({ key, heading, content: <RichText value={blocks} /> })), ...extra]
+  return [
+    ...written.map(({ key, heading, blocks }) => ({
+      key,
+      heading,
+      content: after[key] ? (
+        <>
+          <RichText value={blocks} />
+          <div className="mt-10">{after[key]}</div>
+        </>
+      ) : (
+        <RichText value={blocks} />
+      ),
+    })),
+    ...extra,
+  ]
 }
 
 /**
@@ -583,6 +602,7 @@ function StorySections({ sections, beside = false }: { sections: StorySection[];
 export function WorkStory({
   body,
   extra,
+  sectionAfter,
   rail,
   railHeading,
   children,
@@ -590,13 +610,15 @@ export function WorkStory({
   body: TypedObject[] | null | undefined
   /** Sections after the written story, e.g. documents. */
   extra?: ExtraSection[]
+  /** Content under a section's text, keyed by its heading's `_key`, e.g. galleries. */
+  sectionAfter?: Record<string, React.ReactNode>
   /** Rail content; omit for no rail. */
   rail?: React.ReactNode
   railHeading: string
   /** After the story in the same column, e.g. links. */
   children?: React.ReactNode
 }) {
-  const sections = splitStory(body, extra)
+  const sections = splitStory(body, extra, sectionAfter)
   if (!rail) {
     return (
       <div>

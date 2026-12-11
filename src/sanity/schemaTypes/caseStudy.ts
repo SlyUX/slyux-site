@@ -2,6 +2,7 @@ import { defineType, defineField, defineArrayMember } from 'sanity'
 
 import { draftingNotesCheck } from '../draftingNotes'
 import { slugField } from './slugField'
+import { StorySectionInput } from '../components/StorySectionInput'
 
 /**
  * A UX / product case study — the core of the portfolio. Which ones appear on
@@ -131,7 +132,7 @@ export default defineType({
       title: 'Galleries',
       type: 'array',
       group: 'story',
-      description: 'Titled image groups — e.g. "The sites today" before the story, "The app" after it. Order within each placement follows this list.',
+      description: 'Titled image groups — e.g. "The sites today" beside the story, "The app" in the section about it. Order within each placement follows this list.',
       validation: (rule) => rule.custom(draftingNotesCheck).warning(),
       of: [
         defineArrayMember({
@@ -145,14 +146,32 @@ export default defineType({
               title: 'Placement',
               type: 'string',
               initialValue: 'after',
-              description: 'Where the gallery sits relative to the story.',
+              description: 'Where the gallery sits. In a section, it follows that section\'s text, so the images sit beside what they show.',
               options: {
                 list: [
                   { title: 'Before the story — the current state', value: 'before' },
+                  { title: 'In a section of the story', value: 'section' },
                   { title: 'After the story — the new design', value: 'after' },
                 ],
                 layout: 'radio',
               },
+            }),
+            defineField({
+              name: 'section',
+              title: 'Section',
+              type: 'string',
+              description: 'The story section this gallery follows. Renaming the section keeps the gallery with it.',
+              hidden: ({ parent }) => (parent as { placement?: string } | undefined)?.placement !== 'section',
+              components: { input: StorySectionInput },
+              validation: (rule) =>
+                rule.custom((value, context) => {
+                  if ((context.parent as { placement?: string } | undefined)?.placement !== 'section') return true
+                  if (!value) return 'Choose the section this gallery follows.'
+                  const body = (context.document?.body ?? []) as { _key?: string; style?: string }[]
+                  return body.some((b) => b._key === value && b.style === 'h2')
+                    ? true
+                    : 'That section was removed from the story. Choose another, or the gallery shows after the story.'
+                }),
             }),
             defineField({
               name: 'layout',

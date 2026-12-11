@@ -2048,6 +2048,13 @@
         },
         "optional": true
       },
+      "screensLabel": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        },
+        "optional": true
+      },
       "closeLabel": {
         "type": "objectAttribute",
         "value": {
@@ -3151,9 +3158,20 @@
                     },
                     {
                       "type": "string",
+                      "value": "section"
+                    },
+                    {
+                      "type": "string",
                       "value": "after"
                     }
                   ]
+                },
+                "optional": true
+              },
+              "section": {
+                "type": "objectAttribute",
+                "value": {
+                  "type": "string"
                 },
                 "optional": true
               },
