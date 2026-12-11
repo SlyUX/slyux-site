@@ -75,6 +75,7 @@ function toItem(img: GalleryImage, phone: boolean, rail: boolean, fallbackAlt: s
     alt: img.alt || fallbackAlt,
     caption: img.caption,
     fullPage: !!full || !!foldHeight,
+    mini: thumbSource.width(192).height(192).fit('crop').crop('top').url(),
     thumb: {
       src: thumbSource.width(thumbWidth).url(),
       width: thumbWidth,
@@ -155,7 +156,7 @@ export function Gallery({
       aria-label={headingAs === 'none' ? gallery.heading : undefined}
       // Phones show mobile galleries first (see the page's gallery stack); wider screens keep the authored order.
       className={phone ? 'max-md:-order-1' : undefined}
-      // Where the Screens button steps aside (see ScreensButton).
+      // Where the screens tray drops away (see ScreensTray).
       data-gallery
     >
       {inSection ? (

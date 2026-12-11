@@ -2,7 +2,7 @@
 
 import Image from 'next/image'
 import { useEffect, useRef, useState } from 'react'
-import { Images, Maximize2, Smartphone } from 'lucide-react'
+import { Maximize2, Smartphone } from 'lucide-react'
 
 import { cn } from '@/lib/utils'
 import { preloadImage } from '@/components/blind-dialog'
@@ -31,6 +31,8 @@ export interface GalleryItem {
   /** True when the viewer shows a full-length capture rather than the thumbnail's image. */
   fullPage: boolean
   thumb: { src: string; width: number; height: number }
+  /** A small square crop from the top, for the phone tray (see ScreensTray). */
+  mini?: string
   /** What the viewer shows: one slice for a plain image, several for a tall page. */
   view: { slices: ViewSlice[]; narrow: boolean; displayWidth: number }
 }
@@ -265,13 +267,13 @@ function GalleryDialog({
 }
 
 /**
- * On phones, a case study's galleries sit far down a long story, so a button
- * floats at the bottom of the screen and opens every gallery image in one
- * viewer. It shows once the reader is past the opening image (`after`) and
- * steps aside whenever a gallery or the footer is on screen, where it would
- * only cover what it points to.
+ * On phones, a case study's galleries sit far down a long story, so a tray
+ * across the bottom of the screen shows the first few images and the count,
+ * and opens every gallery image in one viewer. It rises once the reader is
+ * past the opening image (`after`) and drops away whenever a gallery or the
+ * footer is on screen, where it would only cover what it points to.
  */
-export function ScreensButton({
+export function ScreensTray({
   items,
   label,
   labels,
@@ -325,6 +327,7 @@ export function ScreensButton({
 
   if (!items.length) return null
   const shown = past && covering === 0
+  const minis = items.flatMap((it) => (it.mini ? [it.mini] : [])).slice(0, 4)
 
   return (
     <>
@@ -337,14 +340,22 @@ export function ScreensButton({
         inert={!shown}
         aria-hidden={!shown}
         className={cn(
-          buttonVariants(),
-          'fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 shadow-lg md:hidden',
-          'transition-[opacity,translate] duration-200 motion-reduce:transition-none',
-          shown ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-4 opacity-0',
+          'bg-background/95 border-border text-foreground fixed inset-x-0 bottom-0 z-40 border-t px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] text-left backdrop-blur md:hidden',
+          'transition-transform duration-200 motion-reduce:transition-none',
+          shown ? 'translate-y-0' : 'pointer-events-none translate-y-full',
         )}
       >
-        <Images aria-hidden className="size-4" />
-        {label.replace('{count}', String(items.length))}
+        <span className="flex items-center gap-3">
+          {minis.length > 0 && (
+            <span aria-hidden className="flex -space-x-2">
+              {minis.map((src) => (
+                <Image key={src} src={src} alt="" width={96} height={96} sizes="48px" className="bg-paper border-background rounded-ui-inner size-12 border-2 object-cover" />
+              ))}
+            </span>
+          )}
+          <span className="font-semibold">{label.replace('{count}', String(items.length))}</span>
+          <Maximize2 aria-hidden className="text-primary ml-auto size-5 shrink-0" />
+        </span>
       </button>
       <GalleryDialog items={items} viewer={viewer} labels={labels} onClosed={() => returnFocus(buttonRef.current)} />
     </>

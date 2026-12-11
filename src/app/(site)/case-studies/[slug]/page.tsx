@@ -9,7 +9,7 @@ import { breadcrumbLd, JsonLd, personId } from '@/components/json-ld'
 import { ButtonLink, PageHeader, Section } from '@/components/ui'
 import { MetricStrip, WorkStory } from '@/components/content'
 import { Gallery, galleryItems, GalleryStack, type GalleryData } from '@/components/gallery'
-import { ScreensButton } from '@/components/gallery-viewer'
+import { ScreensTray } from '@/components/gallery-viewer'
 import { Personas } from '@/components/personas'
 import { RelatedWork } from '@/components/related-work'
 import { CASE_STUDY_QUERY, CASE_STUDY_SLUGS_QUERY, safeFetch } from '@/lib/queries'
@@ -56,7 +56,7 @@ export default async function CaseStudyPage({ params }: PageProps<'/case-studies
   // A clickable prototype, when the case study has one: its screens' gallery images open it.
   const prototype = buildPrototype(study.prototype)
   const protoLabels = prototypeLabels(s)
-  // Every gallery image in reading order, for the Screens button on phones.
+  // Every gallery image in reading order, for the screens tray on phones.
   const screens = [...before, ...sectionKeys.flatMap((key) => bySection.get(key) ?? []), ...after].flatMap((g) => galleryItems(g))
   const sectionAfter = Object.fromEntries(
     [...bySection].map(([key, group]) => [
@@ -160,7 +160,7 @@ export default async function CaseStudyPage({ params }: PageProps<'/case-studies
         </Section>
       )}
 
-      {/* Scrolled past this, a reader on a phone gets the Screens button (see ScreensButton). */}
+      {/* Scrolled past this, a reader on a phone gets the screens tray (see ScreensTray). */}
       <div id="story-start" />
 
       {/* The story, with the current state in the "How it started…" rail (see WorkStory). */}
@@ -235,7 +235,7 @@ export default async function CaseStudyPage({ params }: PageProps<'/case-studies
         labels={labels}
       />
 
-      {screens.length > 1 && <ScreensButton items={screens} label={s.screensLabel} labels={labels} after="story-start" />}
+      {screens.length > 1 && <ScreensTray items={screens} label={s.screensLabel} labels={labels} after="story-start" />}
     </article>
   )
 }
