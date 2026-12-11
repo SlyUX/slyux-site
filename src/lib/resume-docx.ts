@@ -55,7 +55,10 @@ export async function resumeDocx(doc: ResumeDocument) {
           new Paragraph({ children: [run(role.role, { bold: true })], spacing: { before: 80 }, keepNext: true }),
           new Paragraph({ children: [run(role.meta, { color: MUTED, size: 9.5 })], spacing: { after: 40 }, keepNext: true }),
           ...role.highlights.map(bullet),
-          ...role.caseStudies.map((cs) => new Paragraph({ children: [linked(cs, 9.5)], spacing: { before: 40 } })),
+          // The case study is the role's last bullet, so it reads as part of the role.
+          ...role.caseStudies.map(
+            (cs) => new Paragraph({ children: [run(`${doc.caseStudyLabel}: `), linked(cs)], bullet: { level: 0 }, spacing: { after: 40 } }),
+          ),
         )
       }
     }
