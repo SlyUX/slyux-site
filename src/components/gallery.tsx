@@ -4,7 +4,7 @@ import { PHONE, type PrototypeView } from '@/lib/prototype'
 import { urlFor } from '@/sanity/image'
 import type { CaseStudyDetail } from '@/lib/types'
 
-type GalleryData = NonNullable<CaseStudyDetail['galleries']>[number]
+export type GalleryData = NonNullable<CaseStudyDetail['galleries']>[number]
 type GalleryImage = NonNullable<GalleryData['images']>[number]
 type Size = { width: number; height: number }
 type Source = Parameters<typeof urlFor>[0]
@@ -84,6 +84,17 @@ function toItem(img: GalleryImage, phone: boolean, rail: boolean, fallbackAlt: s
   }
 }
 
+/** A gallery's images as viewer items; with a prototype, its screens are marked so they open it. */
+export function galleryItems(gallery: GalleryData, { rail = false, prototype }: { rail?: boolean; prototype?: PrototypeView } = {}): GalleryItem[] {
+  const phone = gallery.layout === 'phone'
+  return (gallery.images ?? []).flatMap((img) => {
+    const item = toItem(img, phone, rail, gallery.heading)
+    if (!item) return []
+    const screen = prototype?.screens.findIndex((s) => s.assetRef === item.assetRef) ?? -1
+    return [screen >= 0 ? { ...item, screen } : item]
+  })
+}
+
 /**
  * A titled group of images in a case study. The page decides placement:
  *
@@ -91,6 +102,8 @@ function toItem(img: GalleryImage, phone: boolean, rail: boolean, fallbackAlt: s
  *    `wide` is a two-column grid (row order) for desktop captures, wireframes, personas.
  *  - `rail` (the current state, beside the story): compact — desktop captures
  *    stack in one column, phone screens sit two across.
+ *  - `inSection` (under a story section's text): the full-row layouts at the
+ *    column's width, with a subheading under the section's.
  *
  * Every thumbnail opens the shared viewer, where ← / → or a swipe steps through
  * the group.
@@ -113,6 +126,7 @@ export function Gallery({
   id,
   labels,
   rail = false,
+  inSection = false,
   headingAs = 'h2',
   prototype,
   prototypeLabels,
@@ -121,6 +135,8 @@ export function Gallery({
   id: string
   labels: GalleryLabels
   rail?: boolean
+  /** Under a story section's text; its heading is an h3 under the section's h2. */
+  inSection?: boolean
   /** Inside the "How it started…" rail: a subheading, or none when it's the rail's only gallery. */
   headingAs?: 'h2' | 'h3' | 'none'
   /** The case study's prototype: images that are one of its screens open it there. */
@@ -128,12 +144,7 @@ export function Gallery({
   prototypeLabels?: PrototypeLabels
 }) {
   const phone = gallery.layout === 'phone'
-  const items = (gallery.images ?? []).flatMap((img) => {
-    const item = toItem(img, phone, rail, gallery.heading)
-    if (!item) return []
-    const screen = prototype?.screens.findIndex((s) => s.assetRef === item.assetRef) ?? -1
-    return [screen >= 0 ? { ...item, screen } : item]
-  })
+  const items = galleryItems(gallery, { rail, prototype })
   if (!items.length) return null
   // Only a gallery showing the prototype's screens gets its button and viewer.
   const playable = items.some((it) => it.screen !== undefined) ? prototype : undefined
@@ -144,8 +155,14 @@ export function Gallery({
       aria-label={headingAs === 'none' ? gallery.heading : undefined}
       // Phones show mobile galleries first (see the page's gallery stack); wider screens keep the authored order.
       className={phone ? 'max-md:-order-1' : undefined}
+      // Where the Screens button steps aside (see ScreensButton).
+      data-gallery
     >
-      {headingAs === 'h3' ? (
+      {inSection ? (
+        <h3 id={id} className="text-xl font-semibold">
+          {gallery.heading}
+        </h3>
+      ) : headingAs === 'h3' ? (
         <h3 id={id} className="text-foreground text-sm font-semibold">
           {gallery.heading}
         </h3>
@@ -155,11 +172,12 @@ export function Gallery({
         </h2>
       ) : null}
       {gallery.intro && <p className={rail ? 'text-muted-foreground mt-1 text-sm' : 'text-muted-foreground mt-2'}>{gallery.intro}</p>}
-      <div className={rail ? 'mt-4' : 'mt-10'}>
+      <div className={rail ? 'mt-4' : inSection ? 'mt-6' : 'mt-10'}>
         <GalleryViewer
           items={items}
           layout={phone ? 'phone' : 'wide'}
           rail={rail}
+          inSection={inSection}
           labels={labels}
           prototype={playable}
           prototypeLabels={prototypeLabels}

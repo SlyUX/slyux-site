@@ -60,7 +60,7 @@ export const CASE_STUDIES_QUERY = defineQuery(
 export const CASE_STUDY_QUERY = defineQuery(`*[_type=="caseStudy" && slug.current==$slug][0]{
   ${CASE_STUDY_CARD},body,links,seoDescription,heroBackground,personasIntro,aiNote,${RELATED},
   personas[]{_key,name,photo,traits,opportunitiesLead,opportunities,barriers,"photoSize": photo.asset->metadata.dimensions{width,height}},
-  galleries[]{_key,heading,intro,layout,placement,images[]{...,"size": asset->metadata.dimensions{width,height},"fullPageSize": fullPage.asset->metadata.dimensions{width,height}}},
+  galleries[]{_key,heading,intro,layout,placement,section,images[]{...,"size": asset->metadata.dimensions{width,height},"fullPageSize": fullPage.asset->metadata.dimensions{width,height}}},
   "prototype": prototype->{${PROTOTYPE}}
 }`)
 

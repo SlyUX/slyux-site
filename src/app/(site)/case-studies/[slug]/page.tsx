@@ -8,7 +8,8 @@ import { Breadcrumb } from '@/components/breadcrumb'
 import { breadcrumbLd, JsonLd, personId } from '@/components/json-ld'
 import { ButtonLink, PageHeader, Section } from '@/components/ui'
 import { MetricStrip, WorkStory } from '@/components/content'
-import { Gallery, GalleryStack } from '@/components/gallery'
+import { Gallery, galleryItems, GalleryStack, type GalleryData } from '@/components/gallery'
+import { ScreensButton } from '@/components/gallery-viewer'
 import { Personas } from '@/components/personas'
 import { RelatedWork } from '@/components/related-work'
 import { CASE_STUDY_QUERY, CASE_STUDY_SLUGS_QUERY, safeFetch } from '@/lib/queries'
@@ -38,14 +39,43 @@ export default async function CaseStudyPage({ params }: PageProps<'/case-studies
   const facts = [study.organization, study.role, study.years].filter(Boolean)
   const heroBg = study.heroBackground?.asset ? urlFor(study.heroBackground).width(2400).quality(70).url() : undefined
 
-  // Page order: introduction → story (current state in a rail beside it) → personas → new design.
+  // Page order: introduction → story (current state in a rail beside it, the
+  // new design in the sections it belongs to) → personas → anything left over.
   const galleries = study.galleries ?? []
+  const sectionKeys = (study.body ?? []).flatMap((b) => (b._type === 'block' && b.style === 'h2' ? [b._key] : []))
+  // A section that was since removed drops its galleries back to the end, rather than hiding them.
+  const sectionOf = (g: GalleryData) => (g.placement === 'section' && g.section && sectionKeys.includes(g.section) ? g.section : undefined)
   const before = galleries.filter((g) => g.placement === 'before')
-  const after = galleries.filter((g) => g.placement !== 'before')
+  const after = galleries.filter((g) => g.placement !== 'before' && !sectionOf(g))
+  const bySection = new Map<string, GalleryData[]>()
+  for (const g of galleries) {
+    const key = sectionOf(g)
+    if (key) bySection.set(key, [...(bySection.get(key) ?? []), g])
+  }
   const labels = galleryLabels(s)
   // A clickable prototype, when the case study has one: its screens' gallery images open it.
   const prototype = buildPrototype(study.prototype)
   const protoLabels = prototypeLabels(s)
+  // Every gallery image in reading order, for the Screens button on phones.
+  const screens = [...before, ...sectionKeys.flatMap((key) => bySection.get(key) ?? []), ...after].flatMap((g) => galleryItems(g))
+  const sectionAfter = Object.fromEntries(
+    [...bySection].map(([key, group]) => [
+      key,
+      <GalleryStack key={key}>
+        {group.map((gallery) => (
+          <Gallery
+            key={gallery._key}
+            gallery={gallery}
+            id={`gallery-${gallery._key}`}
+            labels={labels}
+            inSection
+            prototype={prototype}
+            prototypeLabels={protoLabels}
+          />
+        ))}
+      </GalleryStack>,
+    ]),
+  )
 
   const path = `/case-studies/${study.slug}`
   const structured = stegaClean([
@@ -130,10 +160,14 @@ export default async function CaseStudyPage({ params }: PageProps<'/case-studies
         </Section>
       )}
 
+      {/* Scrolled past this, a reader on a phone gets the Screens button (see ScreensButton). */}
+      <div id="story-start" />
+
       {/* The story, with the current state in the "How it started…" rail (see WorkStory). */}
       <Section>
         <WorkStory
           body={study.body}
+          sectionAfter={sectionAfter}
           railHeading={s.howItStartedHeading}
           rail={
             before.length > 0 ? (
@@ -200,6 +234,8 @@ export default async function CaseStudyPage({ params }: PageProps<'/case-studies
         kindLabels={s.kindLabels}
         labels={labels}
       />
+
+      {screens.length > 1 && <ScreensButton items={screens} label={s.screensLabel} labels={labels} after="story-start" />}
     </article>
   )
 }

@@ -317,6 +317,7 @@ const RULES = [
   ['Every image opens larger.', 'Cards, galleries, and story images all open the viewer. Each card is its own gallery: the viewer steps through that card’s images and stops.'],
   ['Featured pieces lead.', 'A piece marked Featured leads its page in a Featured band, image beside summary. Brand systems and UX projects sit side by side as equals instead.'],
   ['Phones see phones first.', 'Case studies show their mobile galleries before desktop ones on narrow screens, and desktop captures swipe in one row.'],
+  ['Images sit with their story.', 'A case study gallery can sit in the section it shows, under that section’s text, instead of after the whole story. On phones, a Screens button opens every gallery image at once; it waits until the reader is into the story and steps aside while a gallery or the footer is on screen.'],
   ['AI is disclosed where it helped.', 'A piece, page, or case study where AI played a part turns on its AI note, which ends the credit line (or the role line on case studies). Every note opens the same statement, edited once in Site settings.'],
   ['Everything moves as a blind.', 'Pages draw over the page you’re on, everything below the header as one full-height panel. Overlays (the viewer, the document reader, the AI statement) slide down from the top and back up; menus roll down from their button. Transform or clip only, so motion stays smooth, and reduced motion skips the travel.'],
   ['Contact goes through the form.', 'No email address appears anywhere on the site, or in its structured data or llms.txt; the form sends to an inbox set on the server. Until the form is configured, the contact page falls back to email links so contact never breaks.'],
@@ -730,6 +731,7 @@ export default async function StyleguidePage() {
               'Each card is its own gallery. A thumbnail in a gallery opens at itself.',
               'Images fit the screen, never wider than their real resolution. Tall page captures stream in slices so they stay sharp.',
               'Phone galleries open every screen at an iPhone’s width (393pt), whatever its resolution, so 1×, 2×, and 3× captures match.',
+              'On case studies, phones get a floating “{count} screens” button (ScreensButton) that opens all of the page’s gallery images in one viewer, in reading order.',
             ]}
           >
             <p className="text-muted-foreground text-sm">Open any card in the Cards section above.</p>

@@ -48,7 +48,8 @@ export function PreviewTools() {
               router.refresh()
             })
           }
-          className="bg-primary text-primary-foreground fixed right-4 bottom-4 z-50 rounded-ui px-4 py-2 text-sm font-semibold shadow-lg disabled:opacity-70"
+          // Bottom-left on phones, clear of a case study's Screens button.
+          className="bg-primary text-primary-foreground fixed bottom-4 left-4 z-50 rounded-ui md:right-4 md:left-auto px-4 py-2 text-sm font-semibold shadow-lg disabled:opacity-70"
         >
           {/* Editor-only control, never shown to visitors; not CMS copy. */}
           Exit preview
