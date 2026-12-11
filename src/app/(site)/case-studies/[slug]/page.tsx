@@ -235,7 +235,22 @@ export default async function CaseStudyPage({ params }: PageProps<'/case-studies
         labels={labels}
       />
 
-      {screens.length > 1 && <ScreensTray items={screens} label={s.screensLabel} labels={labels} after="story-start" />}
+      {(prototype || screens.length > 1) && (
+        <ScreensTray
+          items={screens}
+          label={s.screensLabel}
+          labels={labels}
+          after="story-start"
+          prototype={
+            prototype && {
+              view: prototype,
+              labels: protoLabels,
+              // Its first screens, from the gallery images that show them.
+              minis: prototype.screens.flatMap((p) => screens.find((it) => it.assetRef === p.assetRef)?.mini ?? []),
+            }
+          }
+        />
+      )}
     </article>
   )
 }

@@ -731,7 +731,7 @@ export default async function StyleguidePage() {
               'Each card is its own gallery. A thumbnail in a gallery opens at itself.',
               'Images fit the screen, never wider than their real resolution. Tall page captures stream in slices so they stay sharp.',
               'Phone galleries open every screen at an iPhone’s width (393pt), whatever its resolution, so 1×, 2×, and 3× captures match.',
-              'On case studies, phones get a full-width “{count} screens” tray (ScreensTray) with the first few thumbnails; one tap opens all of the page’s gallery images in one viewer, in reading order.',
+              'On case studies, phones get a full-width “{count} screens” tray (ScreensTray) with the first few thumbnails; one tap opens all of the page’s gallery images in one viewer, in reading order. A case study with a prototype offers “Try the prototype” there instead, with thumbnails of its first screens.',
             ]}
           >
             <p className="text-muted-foreground text-sm">Open any card in the Cards section above.</p>

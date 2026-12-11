@@ -269,15 +269,19 @@ function GalleryDialog({
 /**
  * On phones, a case study's galleries sit far down a long story, so a tray
  * across the bottom of the screen shows the first few images and the count,
- * and opens every gallery image in one viewer. It rises once the reader is
- * past the opening image (`after`) and drops away whenever a gallery or the
- * footer is on screen, where it would only cover what it points to.
+ * and opens every gallery image in one viewer. When the case study has a
+ * clickable prototype, the tray offers that instead: it's the stronger
+ * evidence, and its screens are most of the gallery anyway. The tray rises
+ * once the reader is past the opening image (`after`) and drops away whenever
+ * a gallery or the footer is on screen, where it would only cover what it
+ * points to.
  */
 export function ScreensTray({
   items,
   label,
   labels,
   after,
+  prototype,
 }: {
   items: GalleryItem[]
   /** Its text, with {count} filled in. */
@@ -285,9 +289,12 @@ export function ScreensTray({
   labels: GalleryLabels
   /** The id of the element the reader scrolls past before it shows. */
   after: string
+  /** The case study's prototype: the tray opens it, with thumbnails of its first screens. */
+  prototype?: { view: PrototypeView; labels: PrototypeLabels; minis: string[] }
 }) {
   const buttonRef = useRef<HTMLButtonElement>(null)
   const viewer = useViewer(items.length)
+  const proto = useViewer(prototype?.view.screens.length ?? 0)
   const [past, setPast] = useState(false)
   const [covering, setCovering] = useState(0)
 
@@ -325,17 +332,17 @@ export function ScreensTray({
     }
   }, [after])
 
-  if (!items.length) return null
+  if (!items.length && !prototype) return null
   const shown = past && covering === 0
-  const minis = items.flatMap((it) => (it.mini ? [it.mini] : [])).slice(0, 4)
+  const minis = (prototype?.minis ?? items.flatMap((it) => (it.mini ? [it.mini] : []))).slice(0, 4)
 
   return (
     <>
       <button
         ref={buttonRef}
         type="button"
-        onClick={() => viewer.openAt(0)}
-        onPointerEnter={() => preloadImage(items[0]?.view.slices[0]?.src)}
+        onClick={() => (prototype ? proto.openAt(0) : viewer.openAt(0))}
+        onPointerEnter={() => preloadImage(prototype ? prototype.view.screens[0]?.image.src : items[0]?.view.slices[0]?.src)}
         // Out of sight, it's out of the tab order and the accessibility tree too.
         inert={!shown}
         aria-hidden={!shown}
@@ -353,11 +360,25 @@ export function ScreensTray({
               ))}
             </span>
           )}
-          <span className="font-semibold">{label.replace('{count}', String(items.length))}</span>
-          <Maximize2 aria-hidden className="text-primary ml-auto size-5 shrink-0" />
+          <span className="font-semibold">{prototype ? prototype.labels.open : label.replace('{count}', String(items.length))}</span>
+          {prototype ? (
+            <Smartphone aria-hidden className="text-primary ml-auto size-5 shrink-0" />
+          ) : (
+            <Maximize2 aria-hidden className="text-primary ml-auto size-5 shrink-0" />
+          )}
         </span>
       </button>
-      <GalleryDialog items={items} viewer={viewer} labels={labels} onClosed={() => returnFocus(buttonRef.current)} />
+      {prototype ? (
+        <PrototypeDialog
+          prototype={prototype.view}
+          viewer={proto}
+          labels={labels}
+          hint={prototype.labels.hint}
+          onClosed={() => returnFocus(buttonRef.current)}
+        />
+      ) : (
+        <GalleryDialog items={items} viewer={viewer} labels={labels} onClosed={() => returnFocus(buttonRef.current)} />
+      )}
     </>
   )
 }
