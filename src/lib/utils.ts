@@ -20,6 +20,16 @@ export function externalHref(url: string | null | undefined): string | undefined
 }
 
 /**
+ * A path on this site ("/about"), for links that stay in the tab; anything
+ * else returns undefined. "//host" is refused: browsers read it as another
+ * site, not a path.
+ */
+export function internalHref(url: string | null | undefined): string | undefined {
+  const value = (url ?? '').trim()
+  return /^\/(?!\/)/.test(value) ? value : undefined
+}
+
+/**
  * A plain-text preview capped at `max` characters, with an ellipsis when it
  * was actually cut — so the "…" means "there is more", not "this happens to
  * end here".

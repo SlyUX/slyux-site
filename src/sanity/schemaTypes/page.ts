@@ -40,6 +40,19 @@ export default defineType({
       description: 'A short lead paragraph under the title.',
     }),
     defineField({
+      name: 'credit',
+      title: 'Credit note',
+      type: 'string',
+      description: 'Who wrote or made the page, when it wasn\'t you alone, e.g. "Ethics and values; co-written with Claude (Anthropic)."',
+    }),
+    defineField({
+      name: 'aiNote',
+      title: 'AI note',
+      type: 'boolean',
+      description:
+        'Turn on wherever AI played a part. Adds "How I work with AI" at the end of the credit note, opening the statement in Site settings.',
+    }),
+    defineField({
       name: 'image',
       title: 'Image',
       type: 'imageWithAlt',

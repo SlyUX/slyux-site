@@ -168,6 +168,8 @@ export type Page = {
   title: string;
   slug: Slug;
   intro?: string;
+  credit?: string;
+  aiNote?: boolean;
   image?: ImageWithAlt;
   body?: RichText;
   rail?: {
@@ -1616,11 +1618,13 @@ export type CREATIVE_WORK_PATHS_QUERY_RESULT = Array<{
 
 // Source: src/lib/queries.ts
 // Variable: PAGE_QUERY
-// Query: *[_type=="page" && slug.current==$slug][0]{  _id,title,intro,image,body,rail,cta,seoDescription}
+// Query: *[_type=="page" && slug.current==$slug][0]{  _id,title,intro,credit,aiNote,image,body,rail,cta,seoDescription}
 export type PAGE_QUERY_RESULT = {
   _id: string;
   title: string;
   intro: string | null;
+  credit: string | null;
+  aiNote: boolean | null;
   image: ImageWithAlt | null;
   body: RichText | null;
   rail: {
@@ -1750,7 +1754,7 @@ declare module "@sanity/client" {
     '*[_type=="creativeWork" && defined(slug.current) && featured == true]|order(order asc, title asc){_id,title,"slug":slug.current,kind,image,cardFit,artworkBackground,"opaque": image.asset->metadata.isOpaque,gallery,client,year,credit,summary,externalUrl,featured,\n  "hasPage": count(body) > 0 || count(documents) > 0,\n  "caseStudySlug": caseStudy->slug.current}': PORTFOLIO_FEATURED_QUERY_RESULT;
     '*[_type=="creativeWork" && slug.current==$slug && kind in $kinds][0]{\n  _id,title,"slug":slug.current,kind,image,client,year,credit,aiNote,summary,gallery,howItStarted,body,documentsHeading,externalUrl,\n  documents[]{_key,title,\n  pages[]{_key,asset,"size": asset->metadata.dimensions{width,height}}},"relatedPicks": related[]->{_type,_type=="caseStudy"=>{_id,title,"slug":slug.current,summary,organization,role,years,skills,heroImage,metrics},_type=="creativeWork"=>{_id,title,"slug":slug.current,kind,image,cardFit,artworkBackground,"opaque": image.asset->metadata.isOpaque,gallery,client,year,credit,summary,externalUrl,featured,\n  "hasPage": count(body) > 0 || count(documents) > 0,\n  "caseStudySlug": caseStudy->slug.current}},\n  "relatedBack": *[_type in ["caseStudy","creativeWork"] && ^._id in related[]._ref]|order(_type asc, order asc){_type,_type=="caseStudy"=>{_id,title,"slug":slug.current,summary,organization,role,years,skills,heroImage,metrics},_type=="creativeWork"=>{_id,title,"slug":slug.current,kind,image,cardFit,artworkBackground,"opaque": image.asset->metadata.isOpaque,gallery,client,year,credit,summary,externalUrl,featured,\n  "hasPage": count(body) > 0 || count(documents) > 0,\n  "caseStudySlug": caseStudy->slug.current}},\n  "caseStudy": caseStudy->{title,"slug":slug.current}\n}': CREATIVE_WORK_QUERY_RESULT;
     '*[_type=="creativeWork" && defined(slug.current) && (count(body) > 0 || count(documents) > 0)]{kind,"slug":slug.current}': CREATIVE_WORK_PATHS_QUERY_RESULT;
-    '*[_type=="page" && slug.current==$slug][0]{\n  _id,title,intro,image,body,rail,cta,seoDescription\n}': PAGE_QUERY_RESULT;
+    '*[_type=="page" && slug.current==$slug][0]{\n  _id,title,intro,credit,aiNote,image,body,rail,cta,seoDescription\n}': PAGE_QUERY_RESULT;
     '*[_type=="page" && defined(slug.current)].slug.current': PAGE_SLUGS_QUERY_RESULT;
     '*[_type=="experience"]|order(start desc){\n  _id,role,organization,start,end,location,venture,highlights,\n  "caseStudies": caseStudies[defined(@->slug.current)]->{title,"slug":slug.current}\n}': EXPERIENCE_QUERY_RESULT;
     '{\n  "pages": *[_type=="page" && defined(slug.current)]{"slug": slug.current, _updatedAt},\n  "caseStudies": *[_type=="caseStudy" && defined(slug.current)]{"slug": slug.current, _updatedAt},\n  "pieces": *[_type=="creativeWork" && defined(slug.current) && (count(body) > 0 || count(documents) > 0)]{"slug": slug.current, kind, _updatedAt},\n  "settingsUpdated": *[_id=="siteSettings"][0]._updatedAt\n}': SITEMAP_QUERY_RESULT;

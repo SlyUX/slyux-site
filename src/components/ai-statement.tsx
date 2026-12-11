@@ -9,8 +9,8 @@ import { cn } from '@/lib/utils'
 
 /**
  * "How I work with AI": one statement (Site settings), opened from the AI note
- * on any piece or case study where AI played a part (its "AI note" toggle),
- * at the end of the credit line, or the role line on case studies. The layout
+ * on any piece, page, or case study where AI played a part (its "AI note"
+ * toggle), at the end of the credit line, or the role line on case studies. The layout
  * renders the dialog once; each note's button opens it.
  * Without a statement in Site settings, notes render nothing.
  */
@@ -48,8 +48,15 @@ export function AiStatementProvider({
           aria-labelledby={headingId}
           onCancel={cancelAsBlind}
           onClose={() => returnFocus(triggerRef.current)}
-          // A click on the backdrop (the dialog itself, outside its panel) closes it.
-          onClick={(e) => e.target === e.currentTarget && closeBlind(dialogRef.current)}
+          onClick={(e) => {
+            // A click on the backdrop (the dialog itself, outside its panel) closes it.
+            if (e.target === e.currentTarget) return closeBlind(dialogRef.current)
+            // A link to another page here closes it at once, so the next page doesn't open under it.
+            // New-tab links, and clicks that open one, leave it open.
+            const link = (e.target as Element).closest('a')
+            const newTab = link?.target === '_blank' || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey
+            if (link && !newTab) dialogRef.current?.close()
+          }}
           className="bg-paper text-foreground rounded-ui backdrop:bg-ink/70 m-auto max-h-[calc(100svh-2rem)] w-[calc(100vw-2rem)] max-w-2xl p-0 shadow-2xl"
         >
           <div className="p-6 sm:p-10">

@@ -60,7 +60,7 @@ export const link = defineType({
 /**
  * Long-form body copy for case studies and pages: headings, lists, links,
  * inline images and pull quotes. Deliberately small — every block style here
- * needs a matching renderer in `src/components/rich-text.tsx`.
+ * needs a matching renderer in `src/components/content.tsx`.
  */
 export const richText = defineType({
   name: 'richText',
@@ -81,7 +81,20 @@ export const richText = defineType({
             name: 'link',
             type: 'object',
             title: 'Link',
-            fields: [defineField({ name: 'href', type: 'url', title: 'URL', validation: (rule) => rule.uri({ scheme: ['http', 'https', 'mailto'] }) })],
+            fields: [
+              defineField({
+                name: 'href',
+                type: 'url',
+                title: 'URL',
+                description: 'A page on this site, like "/about", or a full URL like "https://ndriot.com". Other sites open in a new tab.',
+                validation: (rule) =>
+                  rule
+                    .uri({ scheme: ['http', 'https', 'mailto'], allowRelative: true })
+                    .custom((value) =>
+                      !value || /^(\/(?!\/)|https?:|mailto:)/i.test(value) ? true : 'Start with "/", "https://", or "mailto:".',
+                    ),
+              }),
+            ],
           }),
         ],
       },
