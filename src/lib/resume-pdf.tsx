@@ -43,7 +43,6 @@ const styles = StyleSheet.create({
   bullet: { flexDirection: 'row', marginTop: 2 },
   mark: { width: 10 },
   bulletText: { flex: 1 },
-  caseStudy: { fontSize: 9.5, marginTop: 3 },
   skill: { marginTop: 4 },
   skillHeading: { fontFamily: 'Helvetica-Bold' },
 })
@@ -57,7 +56,7 @@ const Linked = ({ item }: { item: ResumeLink }) =>
     <>{item.text}</>
   )
 
-const Bullet = ({ children }: { children: string }) => (
+const Bullet = ({ children }: { children: React.ReactNode }) => (
   <View style={styles.bullet}>
     <Text style={styles.mark}>•</Text>
     <Text style={styles.bulletText}>{children}</Text>
@@ -102,10 +101,11 @@ export const resumePdf = (doc: ResumeDocument) => (
                   {role.highlights.map((h) => (
                     <Bullet key={h}>{h}</Bullet>
                   ))}
+                  {/* The case study is the role's last bullet, so it reads as part of the role. */}
                   {role.caseStudies.map((cs) => (
-                    <Text key={cs.text} style={styles.caseStudy}>
-                      <Linked item={cs} />
-                    </Text>
+                    <Bullet key={cs.text}>
+                      {doc.caseStudyLabel}: <Linked item={cs} />
+                    </Bullet>
                   ))}
                 </View>
               ))}

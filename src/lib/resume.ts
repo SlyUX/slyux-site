@@ -69,6 +69,7 @@ export interface ResumeRole {
   /** Dates, then location: "Nov 2023 – Present · Nashville, TN · Remote". */
   meta: string
   highlights: string[]
+  /** Each a role's last bullet, after `caseStudyLabel`: the address, so it works on paper too. */
   caseStudies: ResumeLink[]
 }
 
@@ -84,6 +85,8 @@ export interface ResumeDocument {
   contact: ResumeLink[]
   summary?: string
   sections: ResumeSection[]
+  /** "Case study", before each case study's address. */
+  caseStudyLabel: string
   skillsHeading: string
   skills: { heading: string; skills: string }[]
   educationHeading: string
@@ -104,7 +107,7 @@ export async function getResumeDocument(): Promise<ResumeDocument> {
         meta: [dateRange(role), role.location].filter(Boolean).join(' · '),
         highlights: role.highlights ?? [],
         caseStudies: (role.caseStudies ?? []).flatMap((cs) =>
-          cs.slug ? [{ text: `${s.caseStudyLabel}: ${cs.title ?? cs.slug}`, href: absoluteUrl(`/case-studies/${cs.slug}`) }] : [],
+          cs.slug ? [{ text: `${siteAddress(s.siteTitle)}/case-studies/${cs.slug}`, href: absoluteUrl(`/case-studies/${cs.slug}`) }] : [],
         ),
       })),
     })),
@@ -122,6 +125,7 @@ export async function getResumeDocument(): Promise<ResumeDocument> {
     ].filter((item): item is ResumeLink => !!item),
     summary: s.resumeIntro ?? undefined,
     sections: [toSection(s.experienceHeading, employment), ...(ventures.length ? [toSection(s.venturesHeading, ventures)] : [])],
+    caseStudyLabel: s.caseStudyLabel,
     skillsHeading: s.skillsHeading,
     skills: (s.skillGroups ?? []).flatMap((group) => (group.skills?.length ? [{ heading: group.heading, skills: group.skills.join(', ') }] : [])),
     educationHeading: s.educationHeading,
